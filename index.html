@@ -1,15 +1,723 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="he" dir="rtl">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>יוצר הסיפורים הקסום ✨ | קריאה בעברית לילדים</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800;900&family=Frank+Ruhl+Libre:wght@400;500;700;900&display=swap" rel="stylesheet">
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>יוצר הסיפורים הקסום ✨</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;700;800;900&family=Frank+Ruhl+Libre:wght@700;900&display=swap" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;700;800;900&family=Frank+Ruhl+Libre:wght@700;900&display=swap');
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Rubik', sans-serif;
+            margin: 0;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .bg-magic {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 25%, #f093fb 50%, #f5576c 75%, #ffd452 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(5deg); }
+        }
+
+        @keyframes floatReverse {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-15px) rotate(-5deg); }
+        }
+
+        @keyframes sparkle {
+            0%, 100% { opacity: 0; transform: scale(0); }
+            50% { opacity: 1; transform: scale(1); }
+        }
+
+        @keyframes bounce-gentle {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        @keyframes rainbow-border {
+            0% { border-color: #ff6b6b; }
+            16% { border-color: #ffd93d; }
+            33% { border-color: #6bcb77; }
+            50% { border-color: #4d96ff; }
+            66% { border-color: #9b59b6; }
+            83% { border-color: #ff6b6b; }
+            100% { border-color: #ff6b6b; }
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 20px rgba(255, 215, 0, 0.3); }
+            50% { box-shadow: 0 0 40px rgba(255, 215, 0, 0.6), 0 0 60px rgba(255, 150, 0, 0.3); }
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .floating { animation: float 6s ease-in-out infinite; }
+        .floating-reverse { animation: floatReverse 5s ease-in-out infinite; }
+        .bounce-gentle { animation: bounce-gentle 2s ease-in-out infinite; }
+        .pulse-glow { animation: pulse-glow 3s ease-in-out infinite; }
+        .slide-up { animation: slideUp 0.8s ease-out forwards; }
+
+        .sparkle-container {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .sparkle {
+            position: absolute;
+            width: 8px; height: 8px;
+            background: radial-gradient(circle, #fff, #ffd700);
+            border-radius: 50%;
+            animation: sparkle 3s ease-in-out infinite;
+        }
+
+        .story-text {
+            font-family: 'Frank Ruhl Libre', 'Rubik', serif;
+            font-size: 2.8rem;
+            font-weight: 900;
+            line-height: 3.2;
+            letter-spacing: 0.08em;
+            word-spacing: 0.5em;
+            color: #2d1b69;
+            text-shadow: 1px 1px 0 rgba(255,255,255,0.8);
+        }
+
+        .story-word {
+            display: inline-block;
+            padding: 4px 12px;
+            margin: 4px 6px;
+            background: rgba(255,255,255,0.7);
+            border-radius: 16px;
+            border: 3px solid rgba(100, 100, 255, 0.2);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .story-word:hover {
+            background: rgba(255, 215, 0, 0.3);
+            border-color: #ffd700;
+            transform: scale(1.1);
+        }
+
+        .theme-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 4px solid transparent;
+        }
+
+        .theme-card:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+        }
+
+        .theme-card.selected {
+            border-color: #ffd700;
+            animation: rainbow-border 4s linear infinite;
+            box-shadow: 0 0 25px rgba(255, 215, 0, 0.4);
+        }
+
+        .slider-custom {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 16px;
+            border-radius: 10px;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .slider-custom::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ffd700, #ff8c00);
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(255, 140, 0, 0.5);
+            border: 4px solid white;
+            transition: all 0.2s;
+        }
+
+        .slider-custom::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+
+        .slider-custom::-moz-range-thumb {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ffd700, #ff8c00);
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(255, 140, 0, 0.5);
+            border: 4px solid white;
+        }
+
+        .slider-words {
+            background: linear-gradient(to left, #6bcb77, #ffd93d, #ff6b6b);
+        }
+
+        .slider-difficulty {
+            background: linear-gradient(to left, #ff6b6b, #ffd93d, #6bcb77);
+        }
+
+        .generate-btn {
+            background: linear-gradient(135deg, #ff6b6b, #ffd93d, #6bcb77, #4d96ff, #9b59b6);
+            background-size: 300% 300%;
+            animation: gradientShift 5s ease infinite;
+            font-size: 2rem;
+            border: none;
+            color: white;
+            padding: 20px 50px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-family: 'Rubik', sans-serif;
+            font-weight: 800;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            transition: all 0.3s ease;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .generate-btn:hover {
+            transform: translateY(-4px) scale(1.05);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.4);
+        }
+
+        .generate-btn:active {
+            transform: translateY(0) scale(0.98);
+        }
+
+        .generate-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .cloud {
+            position: absolute;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            filter: blur(10px);
+        }
+
+        .story-container {
+            background: linear-gradient(135deg, #fff9e6, #fff0f5, #f0f8ff, #f0fff0);
+            border: 6px solid;
+            border-image: linear-gradient(135deg, #ff6b6b, #ffd93d, #6bcb77, #4d96ff, #9b59b6) 1;
+            border-radius: 30px;
+            border-image: none;
+            animation: rainbow-border 6s linear infinite;
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 60px;
+            height: 60px;
+            border: 6px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: #ffd700;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .api-key-input {
+            direction: ltr;
+            text-align: left;
+            font-family: monospace;
+            font-size: 1rem;
+        }
+
+        .nekudot-text {
+            font-feature-settings: "kern" 1;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        .title-main {
+            font-size: 4rem;
+            background: linear-gradient(135deg, #fff, #ffd700, #fff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: none;
+            filter: drop-shadow(3px 3px 6px rgba(0,0,0,0.3));
+        }
+
+        .theme-emoji {
+            font-size: 3.5rem;
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .theme-label {
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        .decorative-border {
+            position: relative;
+        }
+
+        .decorative-border::before {
+            content: '✡ ✡ ✡ ✡ ✡ ✡ ✡ ✡ ✡ ✡';
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 1.2rem;
+            letter-spacing: 20px;
+            color: #ffd700;
+            white-space: nowrap;
+        }
+
+        @media (max-width: 768px) {
+            .story-text { font-size: 2rem; line-height: 2.8; }
+            .title-main { font-size: 2.5rem; }
+            .theme-emoji { font-size: 2.5rem; }
+            .theme-label { font-size: 0.9rem; }
+        }
+
+        .image-placeholder {
+            width: 100%;
+            max-width: 500px;
+            margin: 20px auto;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        .image-placeholder img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .section-header {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .value-badge {
+            background: linear-gradient(135deg, #ffd700, #ff8c00);
+            color: #2d1b69;
+            font-weight: 800;
+            font-size: 1.4rem;
+            padding: 6px 20px;
+            border-radius: 20px;
+            display: inline-block;
+            min-width: 60px;
+            text-align: center;
+            box-shadow: 0 4px 10px rgba(255,140,0,0.3);
+        }
+
+        .card-glass {
+            background: rgba(255,255,255,0.15);
+            backdrop-filter: blur(15px);
+            border: 2px solid rgba(255,255,255,0.25);
+            border-radius: 25px;
+            padding: 30px;
+        }
+
+        .key-section {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255,255,255,0.2);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+    </style>
+</head>
+<body class="bg-magic min-h-screen">
+    <!-- Sparkles Background -->
+    <div class="sparkle-container" id="sparkles"></div>
+
+    <!-- Floating Decorations -->
+    <div class="fixed top-10 left-10 text-6xl floating opacity-50 pointer-events-none z-0">⭐</div>
+    <div class="fixed top-20 right-20 text-5xl floating-reverse opacity-50 pointer-events-none z-0">🌙</div>
+    <div class="fixed bottom-20 left-20 text-5xl floating opacity-40 pointer-events-none z-0">✨</div>
+    <div class="fixed bottom-10 right-10 text-6xl floating-reverse opacity-40 pointer-events-none z-0">🌟</div>
+    <div class="fixed top-1/2 left-5 text-4xl floating opacity-30 pointer-events-none z-0">📖</div>
+    <div class="fixed top-1/3 right-8 text-4xl floating-reverse opacity-30 pointer-events-none z-0">🕎</div>
+
+    <!-- Main Content -->
+    <div class="relative z-10 max-w-5xl mx-auto px-4 py-8">
+
+        <!-- Header -->
+        <div class="text-center mb-10 slide-up">
+            <div class="text-7xl mb-4 bounce-gentle">📚</div>
+            <h1 class="title-main font-black mb-3" style="font-family: 'Frank Ruhl Libre', serif;">
+                יוֹצֵר הַסִּפּוּרִים הַקָּסוּם
+            </h1>
+            <p class="text-2xl text-white/90 font-bold" style="text-shadow: 1px 1px 3px rgba(0,0,0,0.3);">
+                ✨ בּוֹאוּ נִיצוֹר סִפּוּר יָפֶה בְּיַחַד! ✨
+            </p>
+        </div>
+
+        <!-- API Key Section -->
+        <div class="key-section slide-up" style="animation-delay: 0.1s;">
+            <div class="flex items-center gap-3 mb-3">
+                <span class="text-3xl">🔑</span>
+                <label class="text-white font-bold text-xl">מַפְתֵּחַ Google API</label>
+            </div>
+            <input type="password" id="apiKey" placeholder="הכנס את מפתח ה-API שלך כאן..."
+                class="api-key-input w-full p-4 rounded-xl border-3 border-white/30 bg-white/20 text-white placeholder-white/50 focus:outline-none focus:border-yellow-400 focus:bg-white/30 transition-all text-lg"
+            >
+            <p class="text-white/60 text-sm mt-2 text-center">המפתח נשמר רק במחשב שלך 🔒</p>
+        </div>
+
+        <!-- Theme Selection -->
+        <div class="card-glass mb-8 slide-up" style="animation-delay: 0.2s;">
+            <h2 class="section-header text-center mb-6">🎨 בְּחַר נוֹשֵׂא לַסִּפּוּר</h2>
+            <div class="grid grid-cols-3 sm:grid-cols-5 gap-4" id="themeGrid">
+                <!-- Themes populated by JS -->
+            </div>
+        </div>
+
+        <!-- Sliders -->
+        <div class="card-glass mb-8 slide-up" style="animation-delay: 0.3s;">
+            <!-- Word Count Slider -->
+            <div class="mb-8">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="section-header">📝 כַּמָּה מִלִּים?</h2>
+                    <span class="value-badge" id="wordCountValue">50</span>
+                </div>
+                <input type="range" min="20" max="150" value="50" class="slider-custom slider-words" id="wordCount"
+                    oninput="document.getElementById('wordCountValue').textContent = this.value">
+                <div class="flex justify-between text-white/70 font-bold mt-2 text-lg">
+                    <span>קָצָר 📄</span>
+                    <span>אָרֹךְ 📜</span>
+                </div>
+            </div>
+
+            <!-- Difficulty Slider -->
+            <div>
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="section-header">🎯 רָמַת קֹשִׁי</h2>
+                    <span class="value-badge" id="difficultyValue">קַל</span>
+                </div>
+                <input type="range" min="1" max="5" value="1" class="slider-custom slider-difficulty" id="difficulty"
+                    oninput="updateDifficulty(this.value)">
+                <div class="flex justify-between text-white/70 font-bold mt-2 text-lg">
+                    <span>קַל 😊</span>
+                    <span>קָשֶׁה 🧠</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Generate Button -->
+        <div class="text-center mb-8 slide-up" style="animation-delay: 0.4s;">
+            <button class="generate-btn" id="generateBtn" onclick="generateStory()">
+                ✨ צוֹר לִי סִפּוּר! ✨
+            </button>
+        </div>
+
+        <!-- Loading -->
+        <div id="loadingSection" class="text-center py-12 hidden">
+            <div class="loading-spinner mx-auto mb-6"></div>
+            <p class="text-white text-3xl font-bold bounce-gentle">הַקֶּסֶם קוֹרֶה... ✨</p>
+            <p class="text-white/70 text-xl mt-2">הַסִּפּוּר נִכְתָּב בִּשְׁבִילְךָ!</p>
+        </div>
+
+        <!-- Story Output -->
+        <div id="storySection" class="hidden slide-up">
+            <div class="story-container p-8 md:p-12 decorative-border">
+                <!-- Story Image -->
+                <div class="text-center mb-6" id="storyImageContainer">
+                    <div id="storyHeaderEmoji" class="text-7xl mb-4"></div>
+                </div>
+
+                <!-- Story Title -->
+                <h2 id="storyTitle" class="text-center text-4xl font-black mb-8 nekudot-text" style="font-family: 'Frank Ruhl Libre', serif; color: #6b21a8;">
+                </h2>
+
+                <!-- Story Text -->
+                <div id="storyContent" class="story-text nekudot-text text-center leading-loose">
+                </div>
+
+                <!-- Story Footer -->
+                <div class="text-center mt-10 pt-6 border-t-4 border-dashed border-purple-200">
+                    <span class="text-4xl">🌟</span>
+                    <p class="text-2xl font-bold mt-2" style="color: #6b21a8; font-family: 'Frank Ruhl Libre', serif;">סוֹף הַסִּפּוּר</p>
+                    <span class="text-4xl">🌟</span>
+                </div>
+            </div>
+
+            <!-- New Story Button -->
+            <div class="text-center mt-8 mb-12">
+                <button class="generate-btn" onclick="generateStory()">
+                    🔄 סִפּוּר חָדָשׁ!
+                </button>
+            </div>
+        </div>
+
+        <!-- Error Section -->
+        <div id="errorSection" class="hidden text-center py-8">
+            <div class="card-glass">
+                <span class="text-6xl block mb-4">😢</span>
+                <p class="text-white text-2xl font-bold mb-2">אוֹי, מַשֶּׁהוּ לֹא עָבַד...</p>
+                <p id="errorMessage" class="text-white/80 text-lg"></p>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="text-center py-8 text-white/50">
+            <p class="text-lg">נוצר באהבה ❤️ לילדי ישראל</p>
+            <p class="text-3xl mt-2">✡️</p>
+        </div>
+    </div>
+
+    <script>
+        // ============ CONFIGURATION ============
+        const THEMES = [
+            { id: 'shabbat', emoji: '🕯️', label: 'שַׁבָּת', color: '#8B5CF6',
+              desc: 'שבת קודש, הדלקת נרות, קידוש, חלות, סעודות שבת, זמירות, הבדלה' },
+            { id: 'tefillin', emoji: '📿', label: 'תְּפִלָּה וּתְפִלִּין', color: '#3B82F6',
+              desc: 'תפילה, תפילין, ציצית, מזוזה, ברכות, בית כנסת, סידור' },
+            { id: 'nature', emoji: '🌳', label: 'טֶבַע', color: '#10B981',
+              desc: 'עצים, פרחים, נהרות, הרים, שמיים, ארץ ישראל, גן עדן' },
+            { id: 'seasons', emoji: '🍂', label: 'עוֹנוֹת הַשָּׁנָה', color: '#F59E0B',
+              desc: 'אביב, קיץ, סתיו, חורף, גשם, שמש, רוח, שלג' },
+            { id: 'construction', emoji: '🏗️', label: 'בְּנִיָּה', color: '#EF4444',
+              desc: 'בנייה, בית המקדש, סוכה, בית, אבנים, עץ, כלי עבודה' },
+            { id: 'household', emoji: '🏠', label: 'בַּיִת', color: '#EC4899',
+              desc: 'בית, מטבח, חדר, ניקיון, בישול, אפייה, כלי בית' },
+            { id: 'daily', emoji: '☀️', label: 'סֵדֶר הַיּוֹם', color: '#F97316',
+              desc: 'בוקר, מודה אני, נטילת ידיים, ארוחה, לימוד, משחק, שינה, ערב' },
+            { id: 'family', emoji: '👨‍👩‍👧‍👦', label: 'מִשְׁפָּחָה', color: '#06B6D4',
+              desc: 'אבא, אמא, סבא, סבתא, אחים, אחיות, כיבוד הורים, אהבה' },
+            { id: 'animals', emoji: '🐑', label: 'חַיּוֹת', color: '#84CC16',
+              desc: 'כבשה, חמור, יונה, אריה, דג, פרה, תרנגול, חיות מהתורה' },
+            { id: 'holidays', emoji: '🎉', label: 'חַגִּים', color: '#A855F7',
+              desc: 'פסח, סוכות, חנוכה, פורים, ראש השנה, יום כיפור, שבועות, ט״ו בשבט' },
+        ];
+
+        const DIFFICULTY_LABELS = ['', 'קַל', 'רָגִיל', 'בֵּינוֹנִי', 'מְאַתְגֵּר', 'קָשֶׁה'];
+        const DIFFICULTY_EMOJIS = ['', '😊', '🙂', '🤔', '💪', '🧠'];
+
+        let selectedTheme = null;
+
+        // ============ INIT ============
+        function init() {
+            createSparkles();
+            renderThemes();
+            loadApiKey();
+        }
+
+        function createSparkles() {
+            const container = document.getElementById('sparkles');
+            for (let i = 0; i < 30; i++) {
+                const sparkle = document.createElement('div');
+                sparkle.className = 'sparkle';
+                sparkle.style.left = Math.random() * 100 + '%';
+                sparkle.style.top = Math.random() * 100 + '%';
+                sparkle.style.animationDelay = Math.random() * 5 + 's';
+                sparkle.style.animationDuration = (3 + Math.random() * 4) + 's';
+                sparkle.style.width = (4 + Math.random() * 8) + 'px';
+                sparkle.style.height = sparkle.style.width;
+                container.appendChild(sparkle);
+            }
+        }
+
+        function renderThemes() {
+            const grid = document.getElementById('themeGrid');
+            grid.innerHTML = '';
+            THEMES.forEach(theme => {
+                const card = document.createElement('div');
+                card.className = 'theme-card rounded-2xl p-4 text-center';
+                card.style.background = `linear-gradient(135deg, ${theme.color}33, ${theme.color}66)`;
+                card.style.backdropFilter = 'blur(10px)';
+                card.dataset.themeId = theme.id;
+                card.innerHTML = `
+                    <span class="theme-emoji">${theme.emoji}</span>
+                    <span class="theme-label text-white">${theme.label}</span>
+                `;
+                card.onclick = () => selectTheme(theme.id, card);
+                grid.appendChild(card);
+            });
+        }
+
+        function selectTheme(themeId, card) {
+            selectedTheme = themeId;
+            document.querySelectorAll('.theme-card').forEach(c => c.classList.remove('selected'));
+            card.classList.add('selected');
+        }
+
+        function updateDifficulty(val) {
+            document.getElementById('difficultyValue').textContent =
+                DIFFICULTY_LABELS[val] + ' ' + DIFFICULTY_EMOJIS[val];
+        }
+
+        function loadApiKey() {
+            const saved = localStorage.getItem('gemini_api_key');
+            if (saved) document.getElementById('apiKey').value = saved;
+        }
+
+        function saveApiKey(key) {
+            localStorage.setItem('gemini_api_key', key);
+        }
+
+        // ============ STORY GENERATION ============
+        async function generateStory() {
+            const apiKey = document.getElementById('apiKey').value.trim();
+            if (!apiKey) {
+                showError('אָנָּא הַכְנֵס מַפְתֵּחַ API שֶׁל Google');
+                return;
+            }
+            saveApiKey(apiKey);
+
+            if (!selectedTheme) {
+                showError('אָנָּא בְּחַר נוֹשֵׂא לַסִּפּוּר! 🎨');
+                return;
+            }
+
+            const wordCount = document.getElementById('wordCount').value;
+            const difficulty = document.getElementById('difficulty').value;
+            const theme = THEMES.find(t => t.id === selectedTheme);
+
+            // Show loading
+            document.getElementById('loadingSection').classList.remove('hidden');
+            document.getElementById('storySection').classList.add('hidden');
+            document.getElementById('errorSection').classList.add('hidden');
+            document.getElementById('generateBtn').disabled = true;
+
+            const difficultyDesc = getDifficultyDescription(difficulty);
+
+            const prompt = `אתה כותב סיפורים לילדים קטנים בעברית. כתוב סיפור קצר ויפה בעברית עם ניקוד מלא (נקודות).
+
+הנושא: ${theme.label} - ${theme.desc}
+
+הנחיות חשובות:
+- כתוב בדיוק בסביבות ${wordCount} מילים
+- ${difficultyDesc}
+- השתמש בניקוד מלא ומדויק על כל מילה (כולל שווא, חטף, דגש, מפיק וכו')
+- הסיפור צריך להיות חם, חיובי ומלא ערכים יהודיים
+- שלב מסורת יהודית, הלכה, פולקלור ומנהגים יפים
+- השתמש בדמויות חמודות שילדים אוהבים
+- הסיפור צריך להיות עם מסר חיובי ומוסר השכל
+- כל מילה חייבת להיות מנוקדת בניקוד מלא
+
+פורמט התשובה:
+שורה ראשונה: כותרת הסיפור (עם ניקוד)
+שורה ריקה
+גוף הסיפור (עם ניקוד מלא)
+
+אל תוסיף שום הסבר או הערה, רק את הסיפור עצמו.`;
+
+            try {
+                const response = await fetch(
+                    `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`,
+                    {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            contents: [{ parts: [{ text: prompt }] }],
+                            generationConfig: {
+                                temperature: 0.85,
+                                topP: 0.95,
+                                topK: 40,
+                                maxOutputTokens: 10000,
+                            }
+                        })
+                    }
+                );
+
+                if (!response.ok) {
+                    const errData = await response.json().catch(() => ({}));
+                    throw new Error(errData?.error?.message || `שגיאה ${response.status}`);
+                }
+
+                const data = await response.json();
+                const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+
+                if (!text) throw new Error('לא התקבל טקסט מהשרת');
+
+                displayStory(text, theme);
+
+            } catch (err) {
+                showError(err.message);
+            } finally {
+                document.getElementById('loadingSection').classList.add('hidden');
+                document.getElementById('generateBtn').disabled = false;
+            }
+        }
+
+        function getDifficultyDescription(level) {
+            const descriptions = {
+                '1': 'השתמש במילים פשוטות מאוד וקצרות (2-4 אותיות). משפטים קצרים וברורים. מילים שתינוק מכיר. חזרה על מילים.',
+                '2': 'השתמש במילים פשוטות וקצרות (2-5 אותיות). משפטים קצרים. מילים יומיומיות בסיסיות.',
+                '3': 'השתמש במילים ברמה בינונית (3-6 אותיות). משפטים בינוניים. אוצר מילים רגיל לגיל 5-6.',
+                '4': 'השתמש במילים מעט מורכבות (4-7 אותיות). משפטים ארוכים יותר. כלול מילים פחות שכיחות מהמסורת.',
+                '5': 'השתמש במילים מורכבות ונדירות (5-8+ אותיות). משפטים מורכבים. כלול מילים מהתורה, מהמשנה ומהמדרש. מילים עשירות ומגוונות.'
+            };
+            return descriptions[level] || descriptions['1'];
+        }
+
+        function displayStory(text, theme) {
+            const lines = text.trim().split('\n').filter(l => l.trim());
+            const title = lines[0].replace(/^#+\s*/, '').replace(/\*+/g, '').trim();
+            const body = lines.slice(1).join('\n').replace(/\*+/g, '').trim();
+
+            // Set header emoji
+            document.getElementById('storyHeaderEmoji').textContent = theme.emoji;
+
+            // Set title
+            document.getElementById('storyTitle').textContent = title;
+
+            // Process story text - wrap each word in a span
+            const storyContent = document.getElementById('storyContent');
+            const words = body.split(/\s+/);
+            let html = '';
+            words.forEach(word => {
+                if (word.trim()) {
+                    html += `<span class="story-word">${word}</span> `;
+                }
+            });
+            storyContent.innerHTML = html;
+
+            // Show story section with animation
+            const storySection = document.getElementById('storySection');
+            storySection.classList.remove('hidden');
+            storySection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function showError(message) {
+            document.getElementById('errorMessage').textContent = message;
+            document.getElementById('errorSection').classList.remove('hidden');
+            document.getElementById('loadingSection').classList.add('hidden');
+            setTimeout(() => {
+                document.getElementById('errorSection').classList.add('hidden');
+            }, 6000);
+        }
+
+        // ============ START ============
+        init();
+    </script>
+</body>
 </html>
